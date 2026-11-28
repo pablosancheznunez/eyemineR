@@ -1,0 +1,174 @@
+---
+title: "Mining open eye-tracking data with eyemineR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mining open eye-tracking data with eyemineR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Eye-tracking data are expensive to collect and rich enough to answer
+questions their creators never asked. Reusing them is hampered by
+heterogeneous export formats, undocumented quality and missing metadata.
+`eyemineR` supports a five-step workflow: **find, harmonise,
+assess, analyse and share**.
+
+```{r}
+library(eyemineR)
+```
+
+## 1. Find
+
+`et_catalogue()` lists openly available datasets with their reference
+publication and persistent identifier. Only verified fields are filled.
+
+```{r}
+cat <- et_catalogue()
+cat[, c("name", "year", "domain", "n_participants", "sampling_hz", "doi")]
+```
+
+### Getting the files
+
+For datasets hosted on OSF, figshare or Zenodo, `et_files()` lists the
+files through the repository's public API and `et_download()` stores the
+selected ones in a local cache (`et_cache_dir()`), keeping the folder
+structure. A size limit protects against downloading tens of gigabytes by
+accident. `et_read()` reads the delimited files most datasets use.
+
+```{r, eval = FALSE}
+et_files("provo")
+paths <- et_download("provo", pattern = "\\.csv$")
+provo <- et_read(paths[1])
+
+# GazeBase is large: select a subset deliberately
+gb <- et_files("gazebase")
+et_download("gazebase", pattern = "Round_1", max_size_mb = 2000, files = gb)
+```
+
+Always check the licence and cite the dataset (`citation` and `licence`
+columns of the catalogue).
+
+## 2. Harmonise
+
+Every device exports gaze differently. `et_harmonise()` converts exports
+into a common schema (`et_schema()`) aligned with Eye-Tracking-BIDS:
+time in milliseconds from the start of each recording, gaze in screen
+pixels, and an explicit validity flag.
+
+```{r}
+et_schema()[, c("column", "unit", "required", "bids_name")]
+```
+
+Presets cover common exports (`et_presets()`); they are starting points, so
+check them against your files. Here, a synthetic Pupil Labs export with
+nanosecond timestamps and an EyeLink sample report with missing gaze coded
+as `"."`:
+
+```{r}
+pl <- et_harmonise(et_example_file("pupil_labs_gaze"),
+                   preset = "pupil_labs_cloud", participant = "P01")
+head(pl, 3)
+
+el <- et_harmonise(et_example_file("eyelink_sample_report"),
+                   preset = "eyelink_sample_report", eye = "left")
+head(el, 3)
+```
+
+For any other format, map the columns explicitly:
+
+```{r, eval = FALSE}
+et_harmonise(raw, map = c(time = "t", x = "gaze_x", y = "gaze_y"),
+             time_unit = "s", coord_unit = "normalised", screen_px = c(1920, 1080))
+```
+
+## 3. Assess
+
+Before reusing data, document their quality:
+
+```{r}
+et_quality(et_example_samples, screen_px = c(1280, 800))
+```
+
+## 4. Analyse
+
+The example data simulate two participants viewing two web pages with four
+areas of interest.
+
+```{r}
+fx <- et_fixations_idt(et_example_samples, dispersion_px = 35, min_duration_ms = 100)
+summary(fx$duration_ms)
+
+fx <- et_aoi(fx, et_example_aois)
+m <- et_aoi_metrics(fx)
+head(m)
+```
+
+Aggregating across participants:
+
+```{r}
+aggregate(cbind(dwell_share, ttff_ms) ~ aoi, data = m, FUN = mean)
+```
+
+Choose and report I-DT thresholds in degrees of visual angle when the
+viewing geometry is known, converting them to pixels for each setup.
+
+### Reading data
+
+Most open eye-tracking corpora record reading. `et_reading_measures()`
+computes the standard word-level measures from a time-ordered sequence of
+fixations mapped to words (with `et_assign_words()` when only word regions
+are available).
+
+```{r}
+rm <- et_reading_measures(et_example_reading, words = et_example_words)
+rm[rm$participant == "P01",
+   c("word", "skipped", "ffd", "gd", "gopast", "trt", "reg_out", "reg_in")]
+```
+
+Participant P01 skips *The* and *the*, refixates *researcher* (gaze
+duration 390 ms over two fixations) and regresses from *openly* back to
+*data*, which raises the go-past time of *openly* and the total reading
+time of *data*.
+
+Aggregated by word, these measures support classic analyses of word
+length, frequency or predictability effects:
+
+```{r}
+aggregate(cbind(skipped, trt) ~ word_id, data = rm, FUN = mean)
+```
+
+## 5. Share
+
+Describe recordings with sidecar metadata and check their completeness:
+
+```{r}
+meta <- et_metadata(et_example_samples, recorded_eye = "left",
+                    Manufacturer = "Simulated", ScreenResolution = c(1280, 800),
+                    ScreenDistance = 0.6, License = "CC-BY-4.0")
+chk <- et_fair_check(meta)
+chk[!chk$present, ]
+attr(chk, "score")
+```
+
+Then write a BIDS-style dataset that others (and other tools) can read:
+
+```{r}
+dir <- file.path(tempdir(), "my_dataset")
+files <- et_write_bids(et_example_samples, dir, task = "webpages", meta = meta)
+basename(files)
+
+back <- et_read_bids(dir)
+nrow(back) == nrow(et_example_samples)
+```
+
+```{r, include = FALSE}
+unlink(dir, recursive = TRUE)
+```
+
+Check the current BIDS specification before depositing a dataset in a
+repository, and cite the original dataset and its publication when reusing
+data from the catalogue.

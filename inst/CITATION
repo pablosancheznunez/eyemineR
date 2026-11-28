@@ -1,0 +1,7 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{eyemineR}: Mining and Analysing Open Eye-Tracking Data",
+  author = person("Pablo", "Sánchez-Núñez", comment = c(ORCID = "0000-0001-7845-9506")),
+  year = "2026",
+  note = paste("R package version", meta$Version)
+)

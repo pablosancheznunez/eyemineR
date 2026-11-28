@@ -1,0 +1,24 @@
+"preset","field","candidates","unit"
+"pupil_labs_cloud","time","timestamp [ns]","ns"
+"pupil_labs_cloud","x","gaze x [px]","px"
+"pupil_labs_cloud","y","gaze y [px]","px"
+"pupil_labs_cloud","valid","worn",
+"pupil_labs_cloud","trial","recording id",
+"eyelink_sample_report","participant","RECORDING_SESSION_LABEL",
+"eyelink_sample_report","trial","TRIAL_INDEX",
+"eyelink_sample_report","time","TIMESTAMP","ms"
+"eyelink_sample_report","x","LEFT_GAZE_X;RIGHT_GAZE_X","px"
+"eyelink_sample_report","y","LEFT_GAZE_Y;RIGHT_GAZE_Y","px"
+"eyelink_sample_report","pupil","LEFT_PUPIL_SIZE;RIGHT_PUPIL_SIZE",
+"gazepoint","time","TIME","s"
+"gazepoint","x","BPOGX","normalised"
+"gazepoint","y","BPOGY","normalised"
+"gazepoint","valid","BPOGV",
+"gazepoint","pupil","LPMM;LPD",
+"tobii_pro_lab","participant","Participant name",
+"tobii_pro_lab","trial","Recording name",
+"tobii_pro_lab","time","Recording timestamp [μs];Recording timestamp [µs];Recording timestamp","us"
+"tobii_pro_lab","x","Gaze point X [DACS px];Gaze point X","px"
+"tobii_pro_lab","y","Gaze point Y [DACS px];Gaze point Y","px"
+"tobii_pro_lab","pupil","Pupil diameter left [mm];Pupil diameter left",
+"tobii_pro_lab","valid","Validity left",

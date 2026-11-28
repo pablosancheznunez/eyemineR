@@ -1,0 +1,5 @@
+# Changes to these paths need the maintainer's review.
+/R/ @pablosancheznunez
+/tests/ @pablosancheznunez
+/inst/extdata/ @pablosancheznunez
+/.github/ @pablosancheznunez

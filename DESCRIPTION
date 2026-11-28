@@ -1,0 +1,31 @@
+Package: eyemineR
+Type: Package
+Title: Mining and Analysing Open Eye-Tracking Data
+Version: 0.1.0
+Authors@R: 
+    person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0001-7845-9506"))
+Description: Tools to find, mine and analyse open eye-tracking data in
+    line with the FAIR principles. Provides a curated catalogue of openly
+    available eye-tracking datasets with access to their files through the
+    public APIs of OSF, figshare and Zenodo; a harmonised schema for gaze samples aligned with
+    the Eye-Tracking-BIDS extension of the Brain Imaging Data Structure;
+    conversion of exports from common devices into that schema; data-quality
+    indicators (data loss, sampling rate, sample-to-sample precision); a
+    dispersion-threshold fixation detector (Salvucci and Goldberg 2000
+    <doi:10.1145/355017.355028>); area-of-interest metrics; word-level reading measures (first fixation,
+    gaze duration, go-past time, total reading time, skips and regressions;
+    Rayner 1998 <doi:10.1037/0033-2909.124.3.372>); and tools to
+    write, read and check the completeness of BIDS-style sidecar metadata so
+    that datasets can be shared and reused.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Depends: R (>= 4.1.0)
+Imports: jsonlite, stats, tools, utils
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+LazyData: true
+RoxygenNote: 7.3.1
